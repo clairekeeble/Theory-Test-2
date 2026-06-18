@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electrical Motor Theory Quiz</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .quiz-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 15px;
+        }
+        .question-block {
+            margin-bottom: 25px;
+            padding: 15px 20px;
+            border-radius: 6px;
+            background-color: #fafafa;
+            border-left: 4px solid #3498db;
+            transition: all 0.3s ease;
+        }
+        .question-text {
+            font-weight: 600;
+            font-size: 1.1em;
+            margin-bottom: 12px;
+            color: #2c3e50;
+        }
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            background: #fff;
+            border: 1px solid #dcdde1;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .option-label:hover {
+            background: #f1f2f6;
+        }
+        .option-label input {
+            margin-right: 12px;
+            transform: scale(1.2);
+        }
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        button {
+            padding: 12px 25px;
+            font-size: 1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        #submit-btn {
+            background-color: #2ecc71;
+            color: white;
+            flex: 2;
+        }
+        #submit-btn:hover {
+            background-color: #27ae60;
+        }
+        #restart-btn {
+            background-color: #e74c3c;
+            color: white;
+            flex: 1;
+        }
+        #restart-btn:hover {
+            background-color: #c0392b;
+        }
+        #results {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 6px;
+            font-size: 1.3em;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        /* Correction styling */
+        .wrong-answer {
+            border-left: 4px solid #e74c3c;
+            background-color: #fdf2f2;
+        }
+        .correct-answer {
+            border-left: 4px solid #2ecc71;
+            background-color: #f2fdf5;
+        }
+        .feedback {
+            margin-top: 10px;
+            font-weight: bold;
+            font-size: 0.95em;
+        }
+        .feedback.wrong { color: #c0392b; }
+        .feedback.correct { color: #27ae60; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h1>Electrical Motor Theory Quiz</h1>
+    <form id="quiz-form">
+        <div id="questions-wrapper"></div>
+        <div class="btn-container">
+            <button type="button" id="submit-btn" onclick="submitQuiz()">Submit Quiz</button>
+            <button type="button" id="restart-btn" onclick="initQuiz()">Restart Quiz</button>
+        </div>
+    </form>
+    <div id="results"></div>
+</div>
+
+<script>
+// Raw data embedded directly from your source file
+const quizData = [
+    { q: "The Synchronous Motor is an induction motor.", r: ["True", "False"], a: "False" },
+    { q: "The fact that the three voltages in a three-phase system do not change polarity at regular intervals is one factor that causes the magnetic field to rotate.", r: ["True", "False"], a: "False" },
+    { q: "In a three-phase motor, which term refers to the speed of rotation of the magnetic field?", r: ["Magnetic speed", "Slip speed", "Synchronous speed", "Rotor speed"], a: "Synchronous speed" },
+    { q: "To reverse the direction of rotation of a three-phase motor, reverse", r: ["Any one lead", "Any two leads", "Any three phase", "All leads"], a: "Any two leads" },
+    { q: "If a piece of machinery needs a replacement motor and will be damaged if the new motor rotates the wrong way. The test equipment needed to test the rotation direction of the new motor is a", r: ["Phase angle voltmeter", "MEGGER", "Digital multimeter", "Phase rotation meter"], a: "Phase rotation meter" },
+    { q: "Some motors are constructed so that they will operate on either of two voltages. When they are connected to operate on the higher of the two voltages, the phase windings are connected in", r: ["Series", "Parallel", "Wye", "Delta"], a: "Series" },
+    { q: "Some motors are constructed so that they will operate on either of the two voltages. When they are connected to operate on the lower of the two voltages, the phase windings are connected in", r: ["Series", "Parallel", "Wye", "Delta"], a: "Parallel" },
+    { q: "The squirrel-cage rotor is constructed of embedded in steel laminations.", r: ["Bars; bars", "Rings; rings", "Bars; rings", "Rings; bars"], a: "Bars; rings" },
+    { q: "The torque of a squirrel-cage induction motor will be maximum when the phase angle between the stator and rotor field is", r: ["0 Degrees", "90 Degrees", "180 Degrees", "270 Degrees"], a: "0 Degrees" },
+    { q: "When a squirrel-cage motor is first started, the value of the current draw is", r: ["Smaller than the running current", "Equal to the running current", "Twice the running current", "Several times the running current"], a: "Several times the running current" },
+    { q: "For most squirrel-cage induction motors the typical percent slip is about %.", r: ["0 to 1", "2 to 5", "5 to 7", "8 to 10"], a: "2 to 5" },
+    { q: "The frequency of the current in a squirrel-cage rotor as the rotor approaches synchronous speed.", r: ["Decreases", "Stays the same", "Increases", "Cut in half"], a: "Decreases" },
+    { q: "A squirrel-cage rotor induction motor has a synchronous speed of 3600 RPM and an actual speed of 3450 RPM. What is the percent slip?", r: ["4.17%", "4.35%", "23%", "24%"], a: "4.17%" },
+    { q: "The Squirrel-cage rotor code letters indicate the shape (type) of rotor bars. Different types of bars have a large effect on the of a motor.", r: ["Operating voltage", "Overload current", "Starting torque", "Synchronous speed"], a: "Starting torque" },
+    { q: "Three lines supply power to a three-phase motor. If one of these lines should open, the motor will be connected to single-phase power. Which term refers to this condition?", r: ["Double-phasing", "Single-phasing", "Triple-phasing", "Free-running"], a: "Single-phasing" },
+    { q: "The wound-rotor induction motor is popular in industry because it has starting torque and starting current.", r: ["Low; low", "Low; high", "High; low", "High; high"], a: "High; low" },
+    { q: "The set of squirrel-cage bars on the rotor of a synchronous motor is used to start the motor and is known as the", r: ["Amortisseur winding", "Starting bars", "Synchronous starter", "Rotor bars"], a: "Amortisseur winding" },
+    { q: "Which of the following is not a type of three-phase motor?", r: ["The squirrel-cage induction motor", "The wound-rotor induction motor", "The synchronous motor", "The rotating magnetic motor"], a: "The rotating magnetic motor" },
+    { q: "The stator winding of a three-phase motor is often referred to as", r: ["Motor primary", "Motor secondary", "Phase primary", "Phase secondary"], a: "Motor primary" },
+    { q: "Which of the following is a factor in determining the synchronous speed of the rotating magnetic field?", r: ["The number of inverse rotations", "The number of magnetic rotations", "The frequency of the applied voltage", "The frequency of the voltage drop"], a: "The frequency of the applied voltage" },
+    { q: "Most dual-voltage motors bring out how many T leads at the terminal box?", r: ["7", "8", "9", "10"], a: "9" },
+    { q: "How many leads does a phase rotation meter contain when it has a volt meter?", r: ["3", "4", "5", "6"], a: "6" },
+    { q: "One factor that causes the magnetic field to rotate is that the voltages in a three-phase system are 120 degrees out of phase with each other.", r: ["True", "False"], a: "True" },
+    { q: "What machines operate on the same principal of electromagnetic induction as DC generators, but they have no commutator?", r: ["Alternators", "Transformer", "Oscillators", "Converters"], a: "Alternators" },
+    { q: "The revolving armature type of alternator is capable of power output and is, therefore, often used than the revolving field type.", r: ["Less; more", "Less; less", "More; less", "More; more"], a: "Less; less" },
+    { q: "Power is carried to the outside circuit of a revolving armature type of alternator via brushes riding against the", r: ["Commutators", "Diodes", "Slip rings", "Wires"], a: "Slip rings" },
+    { q: "The higher power output alternators use a revolving", r: ["Armature", "Stator fields", "Rotor", "Exciter"], a: "Stator fields" },
+    { q: "The non-rotating part of a revolving-field-type alternator is called the", r: ["Stator", "Exciter", "Rotor", "Synchronizer"], a: "Stator" },
+    { q: "On the phase rotation meter, which leads of the meter connect to the 'T' leads of the motor that are marked?", r: ["Motor", "Line", "Ohm", "Phase"], a: "Phase" },
+    { q: "If the phase rotation meter reads incorrect, what should be changed?", r: ["Any two of the line leads", "Any two of the motor leads", "All of the motor leads", "All of the line leads"], a: "Any two of the motor leads" },
+    { q: "The rotating part of a revolving-armature-type of alternator is called the", r: ["Stator", "Exciter", "Rotor", "Synchronizer"], a: "Rotor" },
+    { q: "The direct current that is an input to the alternator's rotor is the current.", r: ["Excitation", "Starting", "Synchronizing", "Initiating"], a: "Excitation" },
+    { q: "An alternator that has a separate small alternator mounted in the shaft of its rotor is equipped with a(n)", r: ["Electric starter", "Primary exciter", "Brushless energizer", "Brushless for DC exciter"], a: "Brushless energizer" },
+    { q: "Alternators of small kilovolt-ampere rating are generally-cooled.", r: ["Liquid", "Air", "Hydrogen", "Nitrogen"], a: "Air" },
+    { q: "What is one factor that controls the output frequency of an alternator?", r: ["Number of stator poles and rotor rotation speed", "Input voltage", "Number of stator poles and number of rotor bars", "Input voltage and torque"], a: "Number of stator poles and rotor rotation speed" },
+    { q: "An alternator containing eight poles per phase is turning at 900 RPM. What is the output frequency?", r: ["30 Hz", "40 Hz", "50 Hz", "60 Hz"], a: "60 Hz" },
+    { q: "An alternator containing eight poles per phase is turning at 1500 RPM. What is the output frequency?", r: ["70 Hz", "80 Hz", "90 Hz", "100 Hz"], a: "100 Hz" },
+    { q: "If one alternator does not produce sufficient power to supply a load, another alternator can be connected to the circuit. The second alternator is connected in", r: ["Series", "Parallel", "Reverse", "Unity"], a: "Parallel" },
+    { q: "The direction of the magnetic field rotation is known as", r: ["Phase", "Loop", "Induced", "Exciter"], a: "Phase" },
+    { q: "Using a(n) is one method of preventing induced voltage from becoming excessive in an alternator DC exciter circuit.", r: ["Paralleling switch", "Inductive bypass", "Field discharge resistor", "Capacitive resistor"], a: "Field discharge resistor" },
+    { q: "Which formula is used to calculate frequency?", r: ["Rpm = 120 x freq./# poles", "Rpm = hp x 5252 /# poles", "Rpm = torque / (hp x 5252)", "Rpm = hp x torque / 5252"], a: "Rpm = 120 x freq./# poles" },
+    { q: "The torque of a 160 hp motor rotating at 1747 rpm can be calculated as:", r: ["481 lb ft", "466.8 lb ft", "48.1 lb ft", "4810 lb ft"], a: "481 lb ft" },
+    { q: "The starting current for 7½ Hp, 230 V, 3 phase motor with a locked-rotor kVA code letter of K would be:", r: ["160 amps", "277.2 amps", "0.16 amps", "0.277 amps"], a: "160 amps" },
+    { q: "What is the % slip of a 12 pole motor turning at 554 RPM?", r: ["7.6%", "5%", "3.3%", "2.2%"], a: "7.6%" },
+    { q: "If a 600V 3 phase motor has eff. 0.76, Pf. Of 0.88 and 175 hp, what is the FLA of the motor?", r: ["187.84 amps", "327.3 amps", "84 amps", "125 amps"], a: "187.84 amps" },
+    { q: "What are CEC tables 44 and 45 NOT used for?", r: ["Motors with normal torque characteristics", "Belted motors", "Motors running at typical speeds", "High torque motors"], a: "High torque motors" },
+    { q: "Values listed in CEC tables 44 and 45 are for motors that operate under speeds and torques.", r: ["Normal", "High", "Low", "Neutral"], a: "Normal" },
+    { q: "When determining the full-load current of three-phase motors, what is used to determine that value?", r: ["Overcurrent protection size", "Conductor size", "Ground fault protection size", "Nameplate rating"], a: "Nameplate rating" },
+    { q: "CEC rule 28-106 states that conductors supplying a single motor operating in a continuous-duty application shall have an ampacity of not less than of the motor full-load current.", r: ["90%", "100%", "125%", "150%"], a: "125%" },
+    { q: "The is the temperature rating of the devices and terminals as specified in CEC Rule 4-006.", r: ["Termination measurement", "Termination temperature", "Temperature measurement", "Heat rating"], a: "Termination temperature" },
+    { q: "What are designed to open the circuit when the current becomes 115% to 125% of the motor nameplate full-load current?", r: ["Overloads", "Overload relays", "Overload insulators", "Coil section"], a: "Overload relays" },
+    { q: "Which section of the overload relay is typically connected to voltages that range from 120 to 600 volts?", r: ["Current-sensing section", "Contact section", "Control section", "Coil section"], a: "Contact section" },
+    { q: "What type of motor exhibits slightly higher efficiency than other types of motors, but also has a higher starting current?", r: ["Design A", "Design B", "Design C", "Design D"], a: "Design B" },
+    { q: "What type of overload relays is the most prevalent in industry?", r: ["Thermal", "Magnetic", "Electronic", "Insulated"], a: "Thermal" },
+    { q: "Which type of overload relays connect a coil in series with the conductors supplying power to the motor?", r: ["Thermal", "Magnetic", "Electronic", "Insulated"], a: "Magnetic" },
+    { q: "The nameplate current value is used to determine the overload heater size for the motor, and the value found in the motor tables can be used when determining conductor size.", r: ["True", "False"], a: "True" },
+    { q: "Because synchronous motors are often made to have a leading power factor by overexciting the rotor current, the full-load current rating must be decreased when this is done.", r: ["True", "False"], a: "False" },
+    { q: "If a three-phase motor will be operated at 80% power factor, the full-load current must be increased by 10%.", r: ["True", "False"], a: "False" },
+    { q: "Overload relays are divided into two separate sections: the current-sensing sections and the contact section.", r: ["True", "False"], a: "True" },
+    { q: "Large horsepower motors often have full-load currents that exceed the rating of the largest overload heaters.", r: ["True", "False"], a: "True" },
+    { q: "A factor that must be considered when installing a motor is the size starter used to connect the motor to the line.", r: ["True", "False"], a: "True" },
+    { q: "When working with multiple motor calculations, the fuse or circuit breaker cannot be the next larger size. It must be the closest without going over the calculated size.", r: ["True", "False"], a: "True" }
+];
+
+// Helper function to shuffle array elements (Fisher-Yates Algorithm)
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+let activeQuizData = [];
+
+// Initialize or restart the quiz
+function initQuiz() {
+    const wrapper = document.getElementById('questions-wrapper');
+    wrapper.innerHTML = '';
+    document.getElementById('results').style.display = 'none';
+    
+    // Deep copy and shuffle the questions
+    activeQuizData = shuffle(JSON.parse(JSON.stringify(quizData)));
+
+    activeQuizData.forEach((item, index) => {
+        // Create question container block
+        const qBlock = document.createElement('div');
+        qBlock.className = 'question-block';
+        qBlock.id = `q-block-${index}`;
+
+        // Question text (without numbers)
+        const qText = document.createElement('div');
+        qText.className = 'question-text';
+        qText.innerText = item.q;
+        qBlock.appendChild(qText);
+
+        // Options container
+        const optionsContainer = document.createElement('div');
+        optionsContainer.className = 'options-container';
+
+        // Shuffle options dynamically for this instantiation
+        const shuffledOptions = shuffle([...item.r]);
+
+        shuffledOptions.forEach(option => {
+            const label = document.createElement('label');
+            label.className = 'option-label';
+
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = `question-${index}`;
+            radio.value = option;
+
+            label.appendChild(radio);
+            label.appendChild(document.createTextNode(option)); // Options without letters
+            optionsContainer.appendChild(label);
+        });
+
+        qBlock.appendChild(optionsContainer);
+        
+        // Hidden feedback area for grading
+        const feedback = document.createElement('div');
+        feedback.className = 'feedback';
+        feedback.id = `feedback-${index}`;
+        qBlock.appendChild(feedback);
+
+        wrapper.appendChild(qBlock);
+    });
+    
+    // Scroll smoothly back to top on restart
+    window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+// Grade and display quiz metrics
+function submitQuiz() {
+    let score = 0;
+    const totalQuestions = activeQuizData.length;
+
+    activeQuizData.forEach((item, index) => {
+        const qBlock = document.getElementById(`q-block-${index}`);
+        const feedback = document.getElementById(`feedback-${index}`);
+        const selectedRadio = document.querySelector(`input[name="question-${index}"]:checked`);
+        
+        // Reset styles from previous evaluations
+        qBlock.classList.remove('wrong-answer', 'correct-answer');
+        feedback.innerText = '';
+        feedback.className = 'feedback';
+
+        if (selectedRadio) {
+            if (selectedRadio.value === item.a) {
+                score++;
+                qBlock.classList.add('correct-answer');
+                feedback.innerText = "✓ Correct!";
+                feedback.classList.add('correct');
+            } else {
+                qBlock.classList.add('wrong-answer');
+                feedback.innerText = `✗ Incorrect. Correct Answer: ${item.a}`;
+                feedback.classList.add('wrong');
+            }
+        } else {
+            // Unanswered counts as wrong
+            qBlock.classList.add('wrong-answer');
+            feedback.innerText = `✗ Unanswered. Correct Answer: ${item.a}`;
+            feedback.classList.add('wrong');
+        }
+    });
+
+    // Compute and display final score card
+    const scorePercentage = ((score / totalQuestions) * 100).toFixed(1);
+    const resultsDiv = document.getElementById('results');
+    resultsDiv.className = 'success';
+    resultsDiv.innerHTML = `You completed the quiz!<br>Your Score: ${score} / ${totalQuestions} (${scorePercentage}%)`;
+    resultsDiv.style.display = 'block';
+
+    // Scroll down to the results element smoothly
+    resultsDiv.scrollIntoView({ behavior: 'smooth' });
+}
+
+// Auto-run the setup routine on load
+window.onload = initQuiz;
+</script>
+
+</body>
+</html>
